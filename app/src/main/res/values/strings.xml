@@ -1,3 +1,13 @@
 <resources>
-    <string name="app_name">FrameSpace</string>
+    <string name="app_name">影格</string>
+    <string name="notification_channel_messages">私信消息</string>
+    <string name="notification_channel_messages_desc">好友私信与推片通知</string>
+    <string name="notification_channel_friends">好友互动</string>
+    <string name="notification_channel_friends_desc">好友申请等通知</string>
+    <string name="notification_friend_request_title">新的好友申请</string>
+    <string name="notification_friend_request_body">%1$s 请求添加你为好友</string>
+    <string name="notification_permission_title">开启消息通知</string>
+    <string name="notification_permission_message">允许通知后，私信与好友申请会在手机通知栏实时提醒。</string>
+    <string name="notification_permission_allow">允许</string>
+    <string name="notification_permission_later">稍后</string>
 </resources>

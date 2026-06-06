@@ -1,5 +1,7 @@
 package com.example.framespace
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,6 +17,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -22,26 +25,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import com.example.framespace.image.NetworkImage
+import com.example.framespace.network.ImageUrlUtil
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
-
-/**
- * 电影列表项组件 (Stateless)
- * * @param movie 电影数据模型
- * @param modifier 修饰符，用于外部控制该组件的布局属性 (如点击事件、外边距等)
- */
 @Composable
 fun MovieItem(
     movie: Movie,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showRank: Boolean = false,
+    onClick: () -> Unit = {}
 ) {
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.cardColors(
@@ -51,26 +52,43 @@ fun MovieItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
+                .padding(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // 左侧：电影海报
-            AsyncImage(
-                model = movie.posterUrl,
-                contentDescription = "${movie.title} Poster",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(width = 80.dp, height = 120.dp)
-                    .clip(RoundedCornerShape(8.dp))
-            )
+            Box {
+                NetworkImage(
+                    url = movie.posterUrl,
+                    contentDescription = "${movie.title} 海报",
+                    imageType = ImageUrlUtil.ImageType.POSTER,
+                    width = 80.dp,
+                    height = 120.dp,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(width = 80.dp, height = 120.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                )
+                if (showRank && movie.rankNum != null) {
+                    Surface(
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .padding(4.dp),
+                        shape = RoundedCornerShape(6.dp),
+                        color = MaterialTheme.colorScheme.primary
+                    ) {
+                        Text(
+                            text = "#${movie.rankNum}",
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
 
             Spacer(modifier = Modifier.width(16.dp))
 
-            // 右侧：电影信息
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
-                // 1. 主标题
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = movie.title,
                     style = MaterialTheme.typography.titleLarge,
@@ -82,23 +100,37 @@ fun MovieItem(
 
                 Spacer(modifier = Modifier.height(4.dp))
 
-                // 2. 年份与英文名
                 Text(
-                    text = "${movie.year} · ${movie.englishName}",
+                    text = buildString {
+                        append(movie.year)
+                        if (movie.englishName.isNotBlank()) {
+                            append(" · ${movie.englishName}")
+                        }
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
 
+                if (movie.genres.isNotBlank()) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = movie.genres.replace(",", " · "),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.secondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // 3. 评分区
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Rounded.Star,
                         contentDescription = "Rating Star",
-                        tint = Color(0xFFFFC107), // 经典星星金黄色
+                        tint = Color(0xFFFFC107),
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
@@ -112,7 +144,6 @@ fun MovieItem(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // 4. 一句话简介
                 Text(
                     text = movie.intro,
                     style = MaterialTheme.typography.bodyMedium,
@@ -129,9 +160,9 @@ fun MovieItem(
 @Composable
 fun MovieItemPreview() {
     MaterialTheme {
-        // 使用上一轮生成的 MockData 取第一条测试数据
         MovieItem(
-            movie = MockData.movies.first()
+            movie = PreviewSamples.movie,
+            showRank = true
         )
     }
 }
