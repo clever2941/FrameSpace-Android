@@ -15,8 +15,8 @@ android {
         applicationId = "com.example.framespace"
         minSdk = 24
         targetSdk = 36
-        versionCode = 5
-        versionName = "2.0.3"
+        versionCode = 6
+        versionName = "3.0.0"
 
         // 模拟器访问本机：10.0.2.2；真机请改为电脑局域网 IP
         buildConfigField("String", "BASE_URL", "\"http://mx3vg322133.vicp.fun\"")
